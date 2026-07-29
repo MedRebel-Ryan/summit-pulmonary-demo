@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summit Pulmonary Rehab · Performance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --ink:#18212F;--navy:#1E293B;--label:#8A96A8;--muted:#6B7686;
+ --blue:#3B82F6;--blueBg:#EAF2FE;--green:#10B981;--greenBg:#E7F7EF;
+ --purple:#A855F7;--red:#EF4557;--redBg:#FDECEE;--amber:#F59E0B;--amberBg:#FEF4E2;
+ --teal:#12B5C9;--card:#FFFFFF;--bg:#F5F7F9;--border:#EAEDF2;--soft:#F6F8FA;
+ --shadow:0 4px 20px rgba(24,33,47,.055);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#F4F6F9 0%,#F8F6F4 100%);color:var(--ink);padding-bottom:60px;-webkit-font-smoothing:antialiased;}
+.mono{font-family:'DM Mono',monospace;}
+.top{background:#fff;border-bottom:1px solid var(--border);padding:16px 40px;position:sticky;top:0;z-index:20;}
+.topin{max-width:1220px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:12px;}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#12B5C9,#3B82F6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.5px;}
+.brand .nm{font-weight:800;font-size:17px;letter-spacing:-.3px;color:var(--ink);line-height:1.1;}
+.brand .nm small{display:block;font-weight:500;font-size:11px;color:var(--label);letter-spacing:.2px;margin-top:2px;}
+.hctl{display:flex;align-items:center;gap:14px;}
+.syncbtn{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:7px;}
+.syncbtn:before{content:"\21bb";font-size:14px;}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+.live .d{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.16);}
+.live b{color:var(--ink);font-weight:600;}
+.live span{color:var(--label);}
+main{max-width:1220px;margin:0 auto;padding:24px 40px 0;}
+.seclabel{display:flex;align-items:center;gap:12px;margin:28px 0 15px;}
+.seclabel span{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--label);white-space:nowrap;}
+.seclabel .rule{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--teal),rgba(18,181,201,0));}
+.newpill{background:#E4F8FB;color:#0B96A8;border:1px solid #BEE9EF;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:10px;}
+.livep{background:#E7F7EF;color:#0B9366;border:1px solid #B7E9CF;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px 3px 8px;border-radius:10px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.livep:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);}
+.samplep{background:var(--amberBg);color:#B4791A;border:1px solid #F1D9A8;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:10px;white-space:nowrap;}
+.grid{display:grid;gap:16px;}
+.g4{grid-template-columns:repeat(4,1fr);}.g3{grid-template-columns:repeat(3,1fr);}.g2{grid-template-columns:1fr 1fr;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);}
+.statlab{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--label);display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.big{font-weight:800;font-size:33px;letter-spacing:-1.3px;margin-top:9px;line-height:1;}
+.big.red{color:var(--red);}.big.green{color:var(--green);}
+.subt{font-size:12px;color:var(--muted);margin-top:8px;}
+.trend{font-size:11px;font-weight:700;padding:4px 9px;border-radius:11px;display:inline-flex;align-items:center;gap:3px;}
+.trend.up{background:var(--greenBg);color:#0B9366;}.trend.dn{background:var(--redBg);color:#D23B4D;}.trend.flat{background:#EEF1F5;color:#7A8698;}
+.trend.goal{background:var(--blueBg);color:#2C6FE0;}.trend.newt{background:#E4F8FB;color:#0B96A8;}
+.spark{margin-top:12px;}
+.spark circle.hit{cursor:pointer;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--label);text-align:right;padding:9px 12px;}
+.tbl th.l,.tbl td.l{text-align:left;}
+.tbl td{padding:11px 12px;text-align:right;font-size:13.5px;color:var(--ink);border-top:1px solid var(--border);}
+.tbl td.cmp{background:var(--blueBg);color:#2C6FE0;font-weight:600;}
+.tbl th.cmp{color:#4E86E8;}
+.tbl td.tot{font-weight:700;}
+.tbl tr.totrow td{background:var(--soft);font-weight:700;border-top:1.5px solid #E2E6EC;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;vertical-align:middle;}
+.red{color:var(--red);}.grn{color:var(--green);}
+.daygrp{border-left:1px solid var(--border);}
+.selrow{display:flex;gap:10px;}
+.sel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 15px;font-size:13px;font-weight:600;color:var(--ink);}
+.sel.active{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+.barrow{display:flex;align-items:center;gap:12px;margin-bottom:11px;font-size:13px;}
+.barrow .nm{width:150px;flex-shrink:0;font-weight:500;}
+.barrow .nm small{color:var(--label);font-weight:400;margin-left:4px;}
+.track{flex:1;background:var(--soft);border-radius:7px;height:24px;position:relative;overflow:hidden;}
+.fill{height:100%;border-radius:7px;}
+.band{position:absolute;top:0;bottom:0;background:rgba(16,185,129,.10);border-left:1px dashed rgba(16,185,129,.55);border-right:1px dashed rgba(16,185,129,.55);}
+.barrow .nv{width:52px;text-align:right;font-family:'DM Mono';font-weight:500;}
+.legend{font-family:'DM Mono';font-size:10.5px;color:var(--label);margin-top:8px;}
+.rolehead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+.rolehead h3{font-size:14.5px;font-weight:700;}
+.rolehead .avg{font-family:'DM Mono';font-size:12px;color:var(--muted);}
+.rolehead .avg b{color:var(--ink);}
+.refcard{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 16px 12px;box-shadow:var(--shadow);}
+.refcard .rt{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--label);}
+.refcard .rn{font-weight:800;font-size:26px;letter-spacing:-1px;margin-top:4px;}
+.refcard .rn small{font-size:11px;font-weight:600;color:var(--label);letter-spacing:0;}
+.reflegend{display:flex;gap:12px;margin-top:8px;font-size:10px;color:var(--muted);}
+.reflegend i{width:14px;height:2px;display:inline-block;vertical-align:middle;margin-right:4px;border-radius:2px;}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.ihead{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--blue);margin-bottom:12px;}
+.obs{background:#EFF5FF;border-radius:13px;padding:15px 16px;margin-bottom:12px;display:flex;gap:13px;}
+.obs.warn{background:var(--amberBg);}.obs.crit{background:var(--redBg);}
+.obs .ic{width:30px;height:30px;border-radius:9px;background:#DBEAFE;color:var(--blue);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.obs.warn .ic{background:#FBE8C6;color:#C77E13;}.obs.crit .ic{background:#FAD4D9;color:#CE3346;}
+.obs h4{font-size:13.5px;font-weight:700;margin-bottom:4px;line-height:1.35;}
+.obs p{font-size:12px;color:var(--muted);line-height:1.5;}
+.act{background:#F7F9FB;border:1px solid var(--border);border-radius:13px;padding:15px 16px;margin-bottom:12px;display:flex;gap:14px;}
+.act .num{width:30px;height:30px;border-radius:9px;background:#fff;border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-style:italic;color:var(--label);}
+.act h4{font-size:13.5px;font-weight:700;margin-bottom:4px;}
+.act p{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+.tag{font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:4px 9px;border-radius:8px;}
+.tag.hi{background:var(--redBg);color:#CE3346;}.tag.q{background:var(--greenBg);color:#0B9366;}.tag.r{background:var(--blueBg);color:#2C6FE0;}
+.coltile{background:var(--soft);border:1px solid var(--border);border-radius:13px;padding:15px 16px;text-align:center;}
+.foot{max-width:1220px;margin:26px auto 0;padding:0 40px;font-size:11px;color:var(--label);font-family:'DM Mono';line-height:1.6;}
+svg{display:block;width:100%;height:auto;}
+#tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;font-weight:600;padding:7px 11px;border-radius:8px;opacity:0;transition:opacity .12s;z-index:60;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.22);}
+#tip small{display:block;font-weight:400;color:#B7C0CF;font-size:10.5px;margin-top:1px;}
+.pnav{max-width:1220px;margin:11px auto 0;display:flex;gap:6px;flex-wrap:wrap;}
+.pnav a{font-size:12.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:9px;transition:background .15s,color .15s;border:1px solid transparent;}
+.pnav a:hover{background:var(--soft);color:var(--ink);}
+.pnav a.active{background:var(--blueBg);color:#2C6FE0;border-color:#CFE0FB;}
+.pillar{display:flex;align-items:center;gap:13px;margin:36px 0 4px;scroll-margin-top:150px;}
+.pillar .pnum{font-family:'DM Mono';font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,#12B5C9,#3B82F6);min-width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.pillar h2{font-size:20px;font-weight:800;letter-spacing:-.4px;color:var(--ink);white-space:nowrap;}
+.pillar .psub{font-size:12.5px;color:var(--label);font-weight:500;white-space:nowrap;}
+.pillar .pline{flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,rgba(18,181,201,.45),rgba(18,181,201,0));}
+.subhead{font-size:14.5px;font-weight:700;color:var(--ink);margin:24px 0 2px;display:flex;align-items:center;gap:9px;}
+.subhead:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--teal);display:inline-block;flex-shrink:0;}
+.subnote{font-size:11.5px;color:var(--label);margin:1px 0 12px 13px;}
+.prio{background:#fff;border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:13px;padding:15px 16px;box-shadow:var(--shadow);}
+.prio.hi{border-left-color:var(--red);}.prio.q{border-left-color:var(--green);}.prio.r{border-left-color:var(--blue);}
+.prio .pt{font-size:9.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--label);}
+.prio h4{font-size:13.5px;font-weight:700;margin:5px 0 4px;line-height:1.3;}
+.prio p{font-size:11.5px;color:var(--muted);line-height:1.45;}
+.ecalhead{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px;}
+.ecalhead span{text-align:center;font-size:9.5px;font-weight:700;color:var(--label);font-family:'DM Mono';}
+.ecalgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.ecell{aspect-ratio:1/1;border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;cursor:pointer;transition:transform .1s;}
+.ecell:hover{transform:scale(1.06);}
+.ecell .ed{font-size:8.5px;font-family:'DM Mono';opacity:.85;}
+.ecell .ec{font-size:14px;font-weight:800;line-height:1;align-self:flex-end;}
+@media(max-width:980px){.g4,.coltiles{grid-template-columns:1fr 1fr;}.g3,.g2,.ig{grid-template-columns:1fr;}}
+</style></head>
+<body>
+<div id="tip"></div>
+<div class="top"><div class="topin">
+  <div class="brand"><div class="mark">S</div><div class="nm">Summit Pulmonary Rehab<small>Pulmonary rehabilitation · PT-based · 5 clinics</small></div></div>
+  <div class="hctl"><button class="syncbtn">Sync Data</button><div class="live"><span class="d"></span><b>Live Data</b><span>Week of July 6, 2026</span></div></div>
+</div>
+<nav class="pnav">
+  <a href="#p-scorecard" class="active">Practice Scorecard</a>
+  <a href="#p-operations">Practice Operations</a>
+  <a href="#p-growth">Practice Growth</a>
+</nav>
+</div>
+<main>
+  <div class="pillar" id="p-scorecard"><span class="pnum">01</span><h2>Practice Scorecard</h2><span class="psub">Weekly snapshot</span><span class="pline"></span></div>
+
+  <div class="grid g4" id="health" style="margin-top:16px;"></div>
+
+  <div class="grid g3" id="scoregraphs" style="margin-top:16px;"></div>
+
+  <div class="pillar" id="p-operations"><span class="pnum">02</span><h2>Practice Operations</h2><span class="psub">Are we delivering care well</span><span class="pline"></span></div>
+
+  <div class="seclabel"><span>Weekly Visit Tracker</span><div class="rule"></div></div>
+  <div class="card" style="padding:8px 8px 4px;"><div style="overflow-x:auto;"><table class="tbl" id="tracker"></table></div></div>
+
+  <div class="seclabel"><span>Therapist Utilization &amp; Staffing</span><span class="newpill">New</span><div class="rule"></div></div>
+  <div class="card" style="margin-bottom:16px;padding:14px 20px;font-size:12.5px;color:var(--muted);line-height:1.5;">
+    PTs and PTAs are benchmarked <b style="color:var(--ink)">separately</b>. Licensed PTs carry evaluations, re-evaluations, and clinical documentation, so their visits-per-day target is lower than treating PTAs. Comparing a PT to a PTA understates PT contribution; these cards compare like to like.
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="rolehead"><h3>Physical Therapists (PT)</h3><div class="avg">avg <b id="ptAvg"></b>/day</div></div>
+      <div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Target band 8 to 11 · lower by design (evals + documentation)</div>
+      <div id="ptBars"></div><div class="legend">Green within PT band · amber high · red below floor</div>
+    </div>
+    <div class="card">
+      <div class="rolehead"><h3>PT Assistants (PTA)</h3><div class="avg">avg <b id="ptaAvg"></b>/day</div></div>
+      <div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Target band 12 to 16 · treatment-focused, higher volume</div>
+      <div id="ptaBars"></div><div class="legend">Green within PTA band · amber high · red below floor</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h3 style="font-size:14.5px;">Blended utilization by clinic</h3><div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">All treating staff, staffing-adjusted · use alongside the PT and PTA views above</div>
+    <div id="clinicBars"></div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <div class="rolehead">
+      <h3 style="font-size:14.5px;">Evaluations &amp; re-evaluations per PT</h3>
+      <div style="font-family:'DM Mono';font-size:10.5px;color:var(--label);display:flex;gap:16px;align-items:center;">
+        <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--blue);margin-right:5px;vertical-align:middle;"></i>Eval</span>
+        <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--teal);margin-right:5px;vertical-align:middle;"></i>Re-eval</span>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:var(--label);margin:2px 0 6px;">Weekly initial evaluations and re-evaluations by licensed PT, last 6 weeks. Each carries a full-length slot plus clinical documentation, which is why PT visits/day sit below the PTA band. Hover any bar for the weekly count.</div>
+    <div id="evalPanels"></div>
+  </div>
+
+  <h3 class="subhead">Coverage &amp; capacity</h3>
+  <div class="subnote" style="margin-bottom:12px;">Why the utilization numbers above read the way they do: a clinic short a therapist with no PRN backfill looks slow when it is really short-staffed.</div>
+  <div class="card" style="margin-bottom:16px;padding:14px 20px;font-size:12.5px;color:var(--muted);line-height:1.5;">
+    Raw visit counts punish a clinic for being <b style="color:var(--ink)">short-staffed</b>, not for being slow. When a PT or PTA is out and no PRN is called in, the schedule quietly loses slots that demand never asked to give up, and utilization reads low for the wrong reason. This view separates a <b style="color:var(--ink)">coverage gap</b> from real demand softness so you fix the right problem. Coverage is derived from scheduled versus worked clinician-days, a field the practice-management connector supplies and a manual weekly sheet does not.
+  </div>
+  <div class="grid g3" id="capstats"></div>
+  <div class="card" style="margin-top:16px;">
+    <div style="overflow-x:auto;"><table class="tbl" id="captable"></table></div>
+    <div class="legend" style="margin-top:6px;">Uncovered = scheduled clinician-days lost to PTO or sick leave with no PRN backfill. Lost visits and value are estimated at each clinic's own visits per day and $104 per completed visit.</div>
+  </div>
+
+  <div class="seclabel"><span>Monthly Performance by Location</span><div class="rule"></div></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12.5px;color:var(--muted);">June 2026 · Operational View</div>
+      <div class="selrow"><span class="sel active">June</span><span class="sel">2026</span><span class="sel">No Comparison</span></div>
+    </div>
+    <div style="overflow-x:auto;"><table class="tbl" id="monthly"></table></div>
+  </div>
+
+  <div class="seclabel"><span>Environmental Cancellation Intelligence</span><span class="newpill">New</span><div class="rule"></div></div>
+  <div class="card" style="margin-bottom:16px;padding:14px 20px;font-size:12.5px;color:var(--muted);line-height:1.5;">
+    This is an older COPD and pulmonary population. Two distinct environmental mechanisms move the schedule: <b style="color:var(--ink)">access</b> weather (thunderstorms, heavy rain, extreme heat) makes patients unwilling to drive, which shows up as <b style="color:var(--ink)">cancellations</b>, while <b style="color:var(--ink)">respiratory</b> conditions (ground-level ozone and high pollen) flare symptoms, which shows up as <b style="color:var(--ink)">no-shows</b>. Separating the two tells you when to pre-empt with reminders and telehealth versus when to protect the airway. Feeds: Open-Meteo historical weather, EPA AirNow air quality, and a pollen source, joined to the visit ledger by clinic and date.
+  </div>
+  <div class="grid g3" id="envstats"></div>
+  <div class="grid g2" style="margin-top:16px;">
+    <div class="card">
+      <div class="rolehead"><h3 style="font-size:14.5px;">Cancellation &amp; no-show rate by condition</h3></div>
+      <div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Trailing 6 weeks · weekday clinic days · conditions can co-occur, each row is every day that flag was present</div>
+      <div id="envbars"></div>
+      <div class="legend" style="display:flex;gap:16px;margin-top:12px;"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--red);margin-right:5px;vertical-align:middle;"></i>Cancellation rate</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--purple);margin-right:5px;vertical-align:middle;"></i>No-show rate</span></div>
+    </div>
+    <div class="card">
+      <div class="rolehead"><h3 style="font-size:14.5px;">Environmental risk calendar</h3></div>
+      <div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Trailing 6 weeks · cell color = dominant condition · number = cancellations that day · hover for detail</div>
+      <div id="envcal"></div>
+      <div id="envcallegend" class="legend" style="display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="pillar" id="p-growth"><span class="pnum">03</span><h2>Practice Growth</h2><span class="psub">Filling the funnel and getting paid</span><span class="pline"></span></div>
+
+  <div class="seclabel"><span>Patient Acquisition &amp; CRM</span><span class="newpill">New</span><div class="rule"></div></div>
+  <div class="card" style="margin-bottom:16px;padding:14px 20px;font-size:12.5px;color:var(--muted);line-height:1.5;">
+    Everything above starts at the evaluation. This is everything before it, joined to what happens after. Because MedRebel holds both the practice-management connector and the CRM, we can follow one patient from marketing dollar to booked eval to completed plan of care to collected revenue, and grade every lead source on who actually shows up, not just who calls. Feeds: GoHighLevel pipeline, phone and lead data plus website analytics, joined to the visit ledger. June 2026.
+  </div>
+  <div class="grid g4" id="acqstats"></div>
+  <div class="grid g2" style="margin-top:16px;">
+    <div class="card">
+      <div class="rolehead"><h3 style="font-size:14.5px;">Acquisition funnel</h3><div class="avg">lead to plan of care <b id="funnelConv"></b></div></div>
+      <div style="font-size:11.5px;color:var(--label);margin:2px 0 16px;">Where patients enter and where they fall out</div>
+      <div id="funnel"></div>
+    </div>
+    <div class="card">
+      <div class="rolehead"><h3 style="font-size:14.5px;">Phone performance</h3><div class="avg">answer rate <b id="ansRate"></b></div></div>
+      <div style="font-size:11.5px;color:var(--label);margin:2px 0 16px;">An older population calls, it does not fill out forms. A missed call is a missed patient.</div>
+      <div id="phone"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <div class="rolehead"><h3 style="font-size:14.5px;">Lead source quality by outcome</h3><div class="avg">volume is not value</div></div>
+    <div style="font-size:11.5px;color:var(--label);margin:2px 0 12px;">The join no clinical tool has: which sources send patients who show up and finish care. Show and cancel rates are the same fields used in the clinical view above.</div>
+    <div style="overflow-x:auto;"><table class="tbl" id="srctable"></table></div>
+  </div>
+  <h3 class="subhead">Referrals by clinic, year over year</h3>
+  <div class="subnote">Physician referral is the practice's top source. Each clinic's monthly pace against last year, with year-to-date totals. Hover any point for the month.</div>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr);" id="referrals"></div>
+  <div class="grid g2" style="margin-top:16px;">
+    <div class="card"><h3 style="font-size:14.5px;">Marketing return by channel</h3><div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Spend against collected revenue from that channel's patients</div><div id="roi"></div></div>
+    <div class="card"><h3 style="font-size:14.5px;">Website &amp; closed-loop outreach</h3><div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Web funnel, and the weather / air-quality predictor wired into CRM outreach</div><div id="weboutreach"></div></div>
+  </div>
+
+  <div class="seclabel"><span>Revenue &amp; Collections</span><span class="newpill">Rebuilt · monthly</span><div class="rule"></div></div>
+  <div class="grid g3" id="colstats"></div>
+  <div class="grid g2" style="margin-top:16px;">
+    <div class="card"><h3 style="font-size:14.5px;">Collections by month</h3><div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Trailing 12 months · dated payments, no quarterly gaps</div><div id="colMonth"></div></div>
+    <div class="card"><h3 style="font-size:14.5px;">Collections by clinic</h3><div style="font-size:11.5px;color:var(--label);margin:2px 0 14px;">Year-to-date contribution by site</div><div id="colClinic"></div></div>
+  </div>
+
+  <div class="seclabel"><span>AI Insights</span><div class="rule"></div></div>
+  <div class="ig">
+    <div class="card"><div class="ihead">Observations</div><div id="obs"></div></div>
+    <div class="card"><div class="ihead">Recommended Actions</div><div id="acts"></div></div>
+  </div>
+</main>
+<div class="foot">Illustrative sample data for a representative 5-clinic pulmonary rehabilitation (PT-based) group. Visits per therapist per day, PT vs PTA split, and dated monthly collections are supplied by the practice-management connector and are not available in a manual weekly-entry feed. Analytics plane is PHI-free: no patient names or contact details.</div>
+
+<script>
+const clinics=["Katy","Bellaire","Sugar Land","I-45","Webster"];
+const PT={Katy:3,Bellaire:2,"Sugar Land":2,"I-45":2,Webster:2};
+const COLOR={Katy:"#A855F7",Bellaire:"#8B5CF6","Sugar Land":"#10B981","I-45":"#3B82F6",Webster:"#F59E0B"};
+// illustrative sample data
+const TRACK={
+ Bellaire:[39,33,39,33,35,32,35,28,29,22],
+ "I-45":[25,17,21,18,21,17,22,22,29,25],
+ Katy:[52,36,43,31,45,31,49,34,43,34],
+ "Sugar Land":[28,28,31,30,33,32,26,26,25,22],
+ Webster:[25,21,14,11,19,14,15,13,20,11],
+};
+const trOrder=["Bellaire","I-45","Katy","Sugar Land","Webster"];
+const MONTH={Bellaire:[88,570,20.4,1.6,18.0],"I-45":[48,365,19.2,1.7,-23.6],Katy:[85,660,25.9,0.9,-1.2],"Sugar Land":[63,499,3.4,1.1,-17.2],Webster:[45,250,24.6,1.5,14.1]};
+// monthly referrals by clinic: 2025 full year (12) + 2026 year-to-date (Jan..Jul, 7)
+const REFY={
+ Katy:       {y25:[40,42,44,45,47,46,48,44,45,46,43,44], y26:[46,49,52,55,58,54,50]},
+ Bellaire:   {y25:[30,32,31,33,35,34,33,32,34,33,34,32], y26:[34,36,38,41,39,37,40]},
+ "Sugar Land":{y25:[33,35,36,34,37,35,36,34,33,35,34,33],y26:[30,32,35,33,36,34,33]},
+ "I-45":     {y25:[28,30,31,29,31,30,29,30,31,30,28,29], y26:[26,28,30,33,31,29,30]},
+ Webster:    {y25:[14,15,16,15,14,15,16,15,14,15,16,15], y26:[15,16,18,19,17,16,18]},
+};
+const MONTHS12=["J","F","M","A","M","J","J","A","S","O","N","D"];
+// therapist roster with role (PT lower volume by design, PTA higher)
+const STAFF=[
+ {nm:"Alvarez, R",loc:"Katy",role:"PT",vpd:9.2},{nm:"Chen, M",loc:"Katy",role:"PTA",vpd:13.1},{nm:"Boyd, T",loc:"Katy",role:"PTA",vpd:12.8},
+ {nm:"Nguyen, L",loc:"Bellaire",role:"PT",vpd:10.4},{nm:"Park, S",loc:"Bellaire",role:"PTA",vpd:17.2},
+ {nm:"Ibrahim, A",loc:"Sugar Land",role:"PT",vpd:10.8},{nm:"Flores, J",loc:"Sugar Land",role:"PTA",vpd:14.6},
+ {nm:"Reyes, D",loc:"I-45",role:"PT",vpd:8.4},{nm:"Kaur, P",loc:"I-45",role:"PTA",vpd:11.2},
+ {nm:"Brennan, K",loc:"Webster",role:"PT",vpd:6.6},{nm:"Sato, Y",loc:"Webster",role:"PTA",vpd:8.1},
+];
+const money=n=>"$"+Math.round(n).toLocaleString();
+const el=id=>document.getElementById(id);
+
+// ---------- tooltip ----------
+const tip=el("tip");
+window.TIP=(e,label,val,unit)=>{tip.innerHTML=`${val}${unit||""}<small>${label}</small>`;tip.style.opacity=1;window.MOVETIP(e);};
+window.MOVETIP=(e)=>{tip.style.left=(e.clientX+14)+"px";tip.style.top=(e.clientY-10)+"px";};
+window.HIDETIP=()=>{tip.style.opacity=0;};
+
+// ---------- weekly series for practice health (6 week-endings) ----------
+const WK=["6/1","6/8","6/15","6/22","6/29","7/6"];
+function spark(pts,color,unit){const W=240,H=54,mx=Math.max(...pts)*1.14,mn=Math.min(...pts)*0.88;
+ const x=i=>10+i*((W-20)/(pts.length-1)),y=v=>H-4-((v-mn)/(mx-mn||1))*(H-10);
+ const line=pts.map((v,i)=>x(i)+","+y(v)).join(" ");
+ let dots="";pts.forEach((v,i)=>{const cx=x(i),cy=y(v);
+  dots+=`<circle cx="${cx}" cy="${cy}" r="2.6" fill="${color}" opacity="${i===pts.length-1?1:.55}"/>`+
+        `<circle class="hit" cx="${cx}" cy="${cy}" r="11" fill="transparent" onmouseover="TIP(event,'Week of ${WK[i]}','${v}','${unit||''}')" onmousemove="MOVETIP(event)" onmouseout="HIDETIP()"/>`;});
+ return `<svg viewBox="0 0 ${W} ${H}" class="spark"><defs><linearGradient id="g${color.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon points="${x(0)},${H} ${line} ${x(pts.length-1)},${H}" fill="url(#g${color.slice(1)})"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>${dots}</svg>`;}
+
+el("health").innerHTML=[
+ {lab:"Active Patients",val:"335",sub:"All 5 locations · avg 326",tr:'<span class="trend up">&#8593; 2.8%</span>',pts:[321,327,330,326,331,335],c:"#10B981",u:""},
+ {lab:"Weekly Visits",val:"621",sub:"Completed of 763 scheduled",tr:'<span class="trend goal">81.4% fill</span>',pts:[604,612,631,619,607,621],c:"#3B82F6",u:""},
+ {lab:"Visits / Therapist / Day",val:"11.3",sub:"Blended PT + PTA",tr:'<span class="trend newt">New</span>',pts:[10.6,10.9,11.6,11.2,10.8,11.3],c:"#12B5C9",u:""},
+ {lab:"Weekly Referrals",val:"36",sub:"All clinics · avg 42",tr:'<span class="trend dn">&#8595; 14.3%</span>',pts:[44,40,32,41,38,36],c:"#A855F7",u:""},
+].map(t=>`<div class="card"><div class="statlab">${t.lab}${t.tr}</div><div class="big">${t.val}</div><div class="subt">${t.sub}</div>${spark(t.pts,t.c,t.u)}</div>`).join("");
+
+// ---------- scorecard: financial & growth graphs (deterministic, no AI) ----------
+const MONTHS_TR=["Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun"];
+const NP=[118,124,120,131,127,133,129,136,140,138,145,142];
+const NC=[305,312,298,356,318,297,289,331,346,359,276,305];
+const AR={total:486,days:38,over90:9.1,buckets:[["0 to 30",282,"var(--green)"],["31 to 60",107,"var(--blue)"],["61 to 90",53,"var(--amber)"],["90 plus",44,"var(--red)"]]};
+function miniTrend(vals,color,pre,unit){
+ const W=300,H=72,pad=6,mx=Math.max(...vals)*1.1,mn=Math.min(...vals)*0.82;
+ const x=i=>pad+i*((W-2*pad)/(vals.length-1)),y=v=>H-8-((v-mn)/((mx-mn)||1))*(H-18);
+ const line=vals.map((v,i)=>x(i)+","+y(v)).join(" ");
+ const gid="tg"+color.replace(/[^a-z0-9]/gi,"");
+ let dots="";vals.forEach((v,i)=>{const cx=x(i),cy=y(v);dots+=`<circle cx="${cx}" cy="${cy}" r="1.8" fill="${color}" opacity="${i===vals.length-1?1:.45}"/><circle class="hit" cx="${cx}" cy="${cy}" r="9" fill="transparent" onmouseover="TIP(event,'${MONTHS_TR[i]} 2026','${pre||''}${v}${unit||''}','')" onmousemove="MOVETIP(event)" onmouseout="HIDETIP()"/>`;});
+ return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".20"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon points="${x(0)},${H} ${line} ${x(vals.length-1)},${H}" fill="url(#${gid})"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
+}
+(function(){
+ const seg=AR.buckets.map(b=>`<div style="width:${b[1]/AR.total*100}%;background:${b[2]};"></div>`).join("");
+ const leg=AR.buckets.map(b=>`<span style="display:flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:2px;background:${b[2]};display:inline-block;"></i>${b[0]} <b style="font-family:'DM Mono';font-weight:500;color:var(--ink);">$${b[1]}K</b></span>`).join("");
+ const arCard=`<div class="card"><div class="statlab">Accounts Receivable <span class="trend goal">${AR.over90}% over 90d</span></div><div class="big">$${AR.total}K</div><div class="subt">${AR.days} days in A/R · aging by bucket</div><div style="display:flex;height:24px;border-radius:7px;overflow:hidden;margin-top:14px;">${seg}</div><div class="legend" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:11px;">${leg}</div></div>`;
+ const npCard=`<div class="card"><div class="statlab">New Patient Growth <span class="trend up">&#8593; 12% YoY</span></div><div class="big">${NP[NP.length-1]}</div><div class="subt">New patients in June · trailing 12: ${NP.reduce((a,b)=>a+b,0).toLocaleString()}</div>${miniTrend(NP,"#3B82F6","","")}</div>`;
+ const ncCard=`<div class="card"><div class="statlab">Net Collections <span class="trend up">&#8593; 10.5% MoM</span></div><div class="big green">$${NC[NC.length-1]}K</div><div class="subt">June · trailing 12: $${(NC.reduce((a,b)=>a+b,0)/1000).toFixed(2)}M</div>${miniTrend(NC,"#10B981","$","K")}</div>`;
+ el("scoregraphs").innerHTML=arCard+npCard+ncCard;
+})();
+
+// ---------- weekly visit tracker ----------
+function wkSch(l){const t=TRACK[l];return t[0]+t[2]+t[4]+t[6]+t[8];}
+function wkCmp(l){const t=TRACK[l];return t[1]+t[3]+t[5]+t[7]+t[9];}
+const days=["Mon","Tue","Wed","Thu","Fri"];
+let th=`<thead><tr><th class="l">Location</th>`;
+days.forEach(d=>th+=`<th class="daygrp">${d} Sch</th><th class="cmp">Cmp</th>`);
+th+=`<th class="daygrp">Total Sch</th><th class="cmp">Cmp</th><th>Cancel %</th></tr></thead><tbody>`;
+let tot=new Array(10).fill(0);
+trOrder.forEach(l=>{const t=TRACK[l];const s=wkSch(l),c=wkCmp(l);const canc=+((s-c)/s*100).toFixed(1);
+ th+=`<tr><td class="l"><span class="dot" style="background:${COLOR[l]}"></span>${l}</td>`;
+ for(let i=0;i<10;i+=2){th+=`<td class="daygrp">${t[i]}</td><td class="cmp">${t[i+1]}</td>`;tot[i]+=t[i];tot[i+1]+=t[i+1];}
+ th+=`<td class="daygrp tot">${s}</td><td class="cmp">${c}</td><td class="${canc>=15?'red':'grn'}">${canc}%</td></tr>`;});
+const TS=trOrder.reduce((a,l)=>a+wkSch(l),0),TC=trOrder.reduce((a,l)=>a+wkCmp(l),0);
+th+=`<tr class="totrow"><td class="l">Total</td>`;
+for(let i=0;i<10;i+=2)th+=`<td class="daygrp">${tot[i]}</td><td class="cmp">${tot[i+1]}</td>`;
+th+=`<td class="daygrp">${TS}</td><td class="cmp">${TC}</td><td>${((TS-TC)/TS*100).toFixed(1)}%</td></tr></tbody>`;
+el("tracker").innerHTML=th;
+
+// ---------- utilization bars (role-aware bands) ----------
+function bandBars(node,rows,lo,hi){const mx=Math.max(hi*1.15,...rows.map(r=>r.v))*1.05;
+ node.innerHTML=rows.map(r=>{let col=r.v<lo-1?"var(--red)":r.v>hi?"var(--amber)":"var(--green)";
+  const band=`<div class="band" style="left:${lo/mx*100}%;right:${(1-hi/mx)*100}%"></div>`;
+  return `<div class="barrow"><div class="nm">${r.nm}${r.s?` <small>${r.s}</small>`:""}</div><div class="track">${band}<div class="fill" style="width:${r.v/mx*100}%;background:${col}"></div></div><div class="nv">${r.v}</div></div>`;}).join("");}
+const pts=STAFF.filter(s=>s.role==="PT").sort((a,b)=>b.vpd-a.vpd);
+const ptas=STAFF.filter(s=>s.role==="PTA").sort((a,b)=>b.vpd-a.vpd);
+const avg=a=>(a.reduce((s,r)=>s+r.vpd,0)/a.length).toFixed(1);
+el("ptAvg").textContent=avg(pts);el("ptaAvg").textContent=avg(ptas);
+bandBars(el("ptBars"),pts.map(s=>({nm:s.nm,s:s.loc,v:s.vpd})),8,11);
+bandBars(el("ptaBars"),ptas.map(s=>({nm:s.nm,s:s.loc,v:s.vpd})),12,16);
+// blended by clinic
+const clinicBlend=trOrder.map(l=>({nm:l,s:PT[l]+" staff",v:+(wkCmp(l)/(PT[l]*5)).toFixed(1)})).sort((a,b)=>b.v-a.v);
+bandBars(el("clinicBars"),clinicBlend,9,14);
+
+// ---------- evals + re-evals per PT (6 weeks, grouped bars, hoverable) ----------
+const EVWK=["6/1","6/8","6/15","6/22","6/29","7/6"];
+const PTEVAL=[
+ {nm:"Alvarez, R",loc:"Katy",     ev:[6,5,7,6,8,7],re:[4,5,3,4,4,5]},
+ {nm:"Nguyen, L", loc:"Bellaire", ev:[5,4,5,6,4,5],re:[3,4,4,3,5,4]},
+ {nm:"Ibrahim, A",loc:"Sugar Land",ev:[4,5,5,4,6,5],re:[3,3,4,4,3,4]},
+ {nm:"Reyes, D",  loc:"I-45",     ev:[3,4,3,5,4,4],re:[2,3,3,2,4,3]},
+ {nm:"Brennan, K",loc:"Webster",  ev:[2,3,2,3,2,3],re:[2,2,1,2,3,2]},
+];
+const EVMAX=Math.max(...PTEVAL.flatMap(p=>[...p.ev,...p.re]))*1.18;
+function miniGroup(ev,re){
+ const W=760,H=88,pad=10,base=H-16,top=8;
+ const n=ev.length,gw=(W-pad*2)/n,bw=Math.min(16,gw/2-4);
+ const mx=EVMAX;
+ const h=v=>(v/mx)*(base-top);
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+ s+=`<line x1="${pad}" y1="${base}" x2="${W-pad}" y2="${base}" stroke="var(--border)" stroke-width="1"/>`;
+ ev.forEach((_,i)=>{
+  const gx=pad+i*gw+gw/2,ex=gx-bw-2,rx=gx+2,eh=h(ev[i]),rh=h(re[i]);
+  s+=`<rect x="${ex}" y="${base-eh}" width="${bw}" height="${eh}" rx="2" fill="var(--blue)"/>`;
+  s+=`<rect class="hit" x="${ex}" y="${top}" width="${bw}" height="${base-top}" fill="transparent" onmouseover="TIP(event,'Week of ${EVWK[i]} · Evals','${ev[i]}','')" onmousemove="MOVETIP(event)" onmouseout="HIDETIP()"/>`;
+  s+=`<rect x="${rx}" y="${base-rh}" width="${bw}" height="${rh}" rx="2" fill="var(--teal)"/>`;
+  s+=`<rect class="hit" x="${rx}" y="${top}" width="${bw}" height="${base-top}" fill="transparent" onmouseover="TIP(event,'Week of ${EVWK[i]} · Re-evals','${re[i]}','')" onmousemove="MOVETIP(event)" onmouseout="HIDETIP()"/>`;
+  s+=`<text x="${gx}" y="${H-2}" text-anchor="middle" font-size="9" fill="var(--label)" font-family="DM Mono">${EVWK[i]}</text>`;
+ });
+ return s+`</svg>`;
+}
+el("evalPanels").innerHTML=PTEVAL.map(p=>{
+ const et=p.ev.reduce((a,b)=>a+b,0),rt=p.re.reduce((a,b)=>a+b,0);
+ return `<div style="display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--border);">
+  <div style="width:150px;flex-shrink:0;font-size:13px;font-weight:500;">${p.nm}<small style="color:var(--label);font-weight:400;display:block;font-size:11px;">${p.loc}</small></div>
+  <div style="flex:1;min-width:0;">${miniGroup(p.ev,p.re)}</div>
+  <div style="width:74px;text-align:right;font-family:'DM Mono';font-size:11.5px;flex-shrink:0;line-height:1.5;"><span style="color:var(--blue);font-weight:600;">${et}</span> ev<br><span style="color:var(--teal);font-weight:600;">${rt}</span> re</div>
+ </div>`;
+}).join("");
+
+// ---------- monthly performance (with vtpd col) ----------
+let mh=`<thead><tr><th class="l">Location</th><th>Active</th><th>Total Visits</th><th class="cmp">Visits/Staff/Day</th><th>Cancel %</th><th>No-Show %</th><th>vs LY</th></tr></thead><tbody>`;
+trOrder.forEach(l=>{const m=MONTH[l];const vtpd=+(m[1]/(PT[l]*21.7)).toFixed(1);const ly=m[4];
+ mh+=`<tr><td class="l">${l}</td><td>${m[0]}</td><td>${m[1]}</td><td class="cmp">${vtpd}</td><td class="${m[2]>=15?'red':'grn'}">${m[2]}%</td><td class="grn">${m[3]}%</td><td class="${ly>=0?'grn':'red'}">${ly>=0?'+':''}${ly}%</td></tr>`;});
+el("monthly").innerHTML=mh+`</tbody>`;
+
+// ---------- referrals: YoY month-to-month dual line + YTD total ----------
+const MFULL=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+el("referrals").innerHTML=trOrder.map(l=>{const d=REFY[l];const W=210,H=70,px=14,py=10;
+ const n26=d.y26.length;
+ const ytd=d.y26.reduce((a,b)=>a+b,0);
+ const priorYTD=d.y25.slice(0,n26).reduce((a,b)=>a+b,0);
+ const delta=priorYTD?+((ytd-priorYTD)/priorYTD*100).toFixed(1):0;
+ const all=[...d.y25,...d.y26];const mx=Math.max(...all)*1.12,mn=Math.min(...all)*0.85;
+ const x=i=>px+i*((W-2*px)/11);
+ const y=v=>H-py-((v-mn)/((mx-mn)||1))*(H-2*py);
+ const path=(arr,c)=>{const pts=arr.map((v,i)=>x(i)+","+y(v)).join(" ");
+   let dots="";arr.forEach((v,i)=>{const cx=x(i),cy=y(v),yr=c==="#A855F7"?"2026":"2025";
+     dots+=`<circle cx="${cx}" cy="${cy}" r="2.1" fill="${c}"/>`+
+           `<circle class="hit" cx="${cx}" cy="${cy}" r="9" fill="transparent" onmouseover="TIP(event,'${MFULL[i]} ${yr}','${v}',' referrals')" onmousemove="MOVETIP(event)" onmouseout="HIDETIP()"/>`;});
+   return `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${c==="#A855F7"?2.4:1.8}" stroke-linecap="round" stroke-linejoin="round" ${c!=="#A855F7"?'stroke-dasharray="1 3" opacity=".9"':''}/>${dots}`;};
+ const dcls=delta>=0?"grn":"red";
+ return `<div class="refcard"><div class="rt">${l}</div>
+  <div class="rn">${ytd} <small>2026 YTD</small></div>
+  <div style="font-family:'DM Mono';font-size:11px;font-weight:500;margin-top:3px;" class="${dcls}">${delta>=0?"▲ +":"▼ "}${delta}% <span style="color:var(--label);font-weight:400;">vs '25 YTD (${priorYTD})</span></div>
+  <svg viewBox="0 0 ${W} ${H}" style="margin-top:8px;">${path(d.y25,"#C5CBD6")}${path(d.y26,"#A855F7")}</svg>
+  <div style="display:flex;justify-content:space-between;font-size:8.5px;color:var(--label);font-family:'DM Mono';padding:0 8px;margin-top:-2px;">${MONTHS12.map(m=>`<span>${m}</span>`).join("")}</div>
+  <div class="reflegend"><span><i style="background:#A855F7"></i>2026</span><span><i style="background:#C5CBD6"></i>2025</span></div></div>`;}).join("");
+
+// ---------- collections ----------
+const months=["Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun"];
+const colM=[305,312,298,356,318,297,289,331,346,359,276,305];
+const colTotal=colM.reduce((a,b)=>a+b,0)*1000;
+const colClinic={Katy:543,Bellaire:424,"Sugar Land":330,"I-45":318,Webster:215};
+el("colstats").innerHTML=[
+ `<div class="card"><div class="statlab">Collections (12 mo)</div><div class="big green">${money(colTotal)}</div><div class="subt">Trailing twelve months</div></div>`,
+ `<div class="card"><div class="statlab">Collections / Visit</div><div class="big">$104</div><div class="subt">Net per completed visit</div></div>`,
+ `<div class="card"><div class="statlab">Latest Month</div><div class="big">${money(colM[colM.length-1]*1000)}</div><div class="subt">June 2026 · <span class="grn" style="font-weight:600;">+10.5% vs May</span></div></div>`,
+].join("");
+(function(){const v=colM,W=560,H=180,p=30,mx=Math.max(...v)*1.12;const bw=(W-2*p)/v.length*.64,x=i=>p+i*(W-2*p)/v.length+((W-2*p)/v.length-bw)/2,y=t=>H-p-(t/mx)*(H-2*p);
+ el("colMonth").innerHTML=`<svg viewBox="0 0 ${W} ${H}">${v.map((t,i)=>`<rect x="${x(i)}" y="${y(t)}" width="${bw}" height="${H-p-y(t)}" rx="3" fill="${i===v.length-1?'#12B5C9':'#10B981'}" onmouseover="TIP(event,'${months[i]} 2026','$${t}K','')" onmousemove="MOVETIP(event)" onmouseout="HIDETIP()"/>`).join("")}${months.map((m,i)=>`<text x="${x(i)+bw/2}" y="${H-9}" font-size="9" font-family="DM Mono" fill="#8A96A8" text-anchor="middle">${m}</text>`).join("")}<text x="${p}" y="14" font-size="9" font-family="DM Mono" fill="#8A96A8">max $${Math.round(mx/1.12)}K</text></svg>`;})();
+(function(){const rows=trOrder.map(l=>({n:l,v:colClinic[l]})).sort((a,b)=>b.v-a.v);const mx=Math.max(...rows.map(r=>r.v))*1.1;
+ el("colClinic").innerHTML=rows.map(r=>`<div class="barrow"><div class="nm">${r.n}</div><div class="track"><div class="fill" style="width:${r.v/mx*100}%;background:#10B981"></div></div><div class="nv">$${r.v}K</div></div>`).join("");})();
+
+// ---------- staffing coverage & capacity ----------
+const WORKDAYS=21.7, PERVISIT=104;
+const STAFFCT={Katy:3,Bellaire:2,"Sugar Land":2,"I-45":2,Webster:2};
+const UNCOV={Katy:2,Bellaire:1,"Sugar Land":0,"I-45":2,Webster:4}; // clinician-days lost, no PRN
+const clinicVpd=l=>+(wkCmp(l)/(STAFFCT[l]*5)).toFixed(1);
+(function(){
+ let tSched=0,tUnc=0,tLostV=0,tLostD=0;
+ const rows=trOrder.map(l=>{
+  const sched=Math.round(STAFFCT[l]*WORKDAYS), unc=UNCOV[l], cov=+((sched-unc)/sched*100).toFixed(1);
+  const vpd=clinicVpd(l), lostV=Math.round(unc*vpd), lostD=lostV*PERVISIT;
+  tSched+=sched; tUnc+=unc; tLostV+=lostV; tLostD+=lostD;
+  return {l,sched,unc,cov,vpd,lostV,lostD};
+ });
+ const gCov=+(((tSched-tUnc)/tSched)*100).toFixed(1);
+ el("capstats").innerHTML=[
+  `<div class="card"><div class="statlab">Coverage this month</div><div class="big ${gCov>=95?'green':''}">${gCov}%</div><div class="subt">Worked vs scheduled clinician-days</div></div>`,
+  `<div class="card"><div class="statlab">Uncovered clinician-days</div><div class="big">${tUnc}</div><div class="subt">PTO or sick with no PRN backfill</div></div>`,
+  `<div class="card"><div class="statlab">Est. capacity lost</div><div class="big red">${tLostV}</div><div class="subt">visits &#183; about ${money(tLostD)} at $${PERVISIT}/visit</div></div>`,
+ ].join("");
+ let h=`<thead><tr><th class="l">Location</th><th>Treating staff</th><th>Scheduled days</th><th>Uncovered</th><th class="cmp">Coverage %</th><th>Est. lost visits</th><th>Est. lost value</th></tr></thead><tbody>`;
+ rows.forEach(r=>{h+=`<tr><td class="l">${r.l}</td><td>${STAFFCT[r.l]}</td><td>${r.sched}</td><td class="${r.unc>=3?'red':''}">${r.unc}</td><td class="cmp ${r.cov<93?'':''}">${r.cov}%</td><td class="${r.lostV>=25?'red':''}">${r.lostV}</td><td>${money(r.lostD)}</td></tr>`;});
+ h+=`<tr class="totrow"><td class="l">Total</td><td>${Object.values(STAFFCT).reduce((a,b)=>a+b,0)}</td><td>${tSched}</td><td>${tUnc}</td><td>${gCov}%</td><td>${tLostV}</td><td>${money(tLostD)}</td></tr></tbody>`;
+ el("captable").innerHTML=h;
+})();
+
+// ---------- environmental cancellation intelligence ----------
+const ENV=[{d:'5/25',w:0,t:94,s:0,r:0,a:83,p:3.6,sc:162,cr:7.9,ns:5.9,cn:13},
+ {d:'5/26',w:1,t:93,s:0,r:0,a:76,p:4.5,sc:154,cr:11.2,ns:8.2,cn:17},
+ {d:'5/27',w:2,t:101,s:0,r:1,a:112,p:3.1,sc:169,cr:23.8,ns:10.0,cn:40},
+ {d:'5/28',w:3,t:93,s:0,r:0,a:75,p:3.5,sc:169,cr:8.3,ns:5.6,cn:14},
+ {d:'5/29',w:4,t:96,s:0,r:0,a:93,p:4.3,sc:152,cr:10.8,ns:8.0,cn:16},
+ {d:'5/30',w:5,t:93,s:1,r:0,a:37,p:2.7,sc:0,cr:22.3,ns:5.7,cn:0},
+ {d:'5/31',w:6,t:101,s:0,r:0,a:114,p:5.5,sc:0,cr:21.2,ns:12.4,cn:0},
+ {d:'6/1',w:0,t:93,s:0,r:0,a:67,p:3.4,sc:162,cr:7.8,ns:5.9,cn:13},
+ {d:'6/2',w:1,t:96,s:0,r:0,a:89,p:3.6,sc:169,cr:8.9,ns:5.8,cn:15},
+ {d:'6/3',w:2,t:102,s:0,r:1,a:99,p:4.2,sc:163,cr:22.3,ns:8.8,cn:36},
+ {d:'6/4',w:3,t:92,s:0,r:0,a:68,p:2.6,sc:171,cr:8.9,ns:5.5,cn:15},
+ {d:'6/5',w:4,t:90,s:0,r:0,a:46,p:2.8,sc:161,cr:9.0,ns:5.5,cn:14},
+ {d:'6/6',w:5,t:101,s:0,r:0,a:110,p:4.0,sc:0,cr:22.0,ns:12.4,cn:0},
+ {d:'6/7',w:6,t:103,s:1,r:0,a:80,p:3.4,sc:0,cr:27.9,ns:6.6,cn:0},
+ {d:'6/8',w:0,t:103,s:0,r:1,a:102,p:3.2,sc:153,cr:24.1,ns:9.5,cn:37},
+ {d:'6/9',w:1,t:95,s:1,r:0,a:60,p:1.5,sc:152,cr:21.9,ns:5.4,cn:33},
+ {d:'6/10',w:2,t:95,s:0,r:0,a:87,p:3.5,sc:170,cr:8.2,ns:5.8,cn:14},
+ {d:'6/11',w:3,t:96,s:1,r:0,a:49,p:2.3,sc:163,cr:22.7,ns:5.5,cn:37},
+ {d:'6/12',w:4,t:91,s:0,r:0,a:54,p:3.0,sc:159,cr:7.8,ns:5.6,cn:12},
+ {d:'6/13',w:5,t:99,s:1,r:0,a:75,p:2.0,sc:0,cr:22.0,ns:5.4,cn:0},
+ {d:'6/14',w:6,t:99,s:0,r:0,a:105,p:5.2,sc:0,cr:16.2,ns:11.5,cn:0},
+ {d:'6/15',w:0,t:104,s:0,r:1,a:130,p:4.5,sc:167,cr:27.2,ns:12.8,cn:45},
+ {d:'6/16',w:1,t:95,s:0,r:0,a:71,p:4.7,sc:166,cr:11.6,ns:7.6,cn:19},
+ {d:'6/17',w:2,t:98,s:0,r:0,a:81,p:3.5,sc:157,cr:8.7,ns:5.6,cn:14},
+ {d:'6/18',w:3,t:101,s:1,r:0,a:78,p:2.5,sc:167,cr:27.5,ns:7.1,cn:46},
+ {d:'6/19',w:4,t:103,s:1,r:0,a:79,p:3.9,sc:164,cr:28.4,ns:6.4,cn:47},
+ {d:'6/20',w:5,t:99,s:0,r:0,a:91,p:3.7,sc:0,cr:8.3,ns:5.4,cn:0},
+ {d:'6/21',w:6,t:96,s:0,r:0,a:88,p:3.4,sc:0,cr:8.9,ns:5.4,cn:0},
+ {d:'6/22',w:0,t:103,s:0,r:0,a:114,p:6,sc:160,cr:21.0,ns:12.5,cn:34},
+ {d:'6/23',w:1,t:93,s:0,r:0,a:64,p:3.0,sc:166,cr:9.4,ns:5.4,cn:16},
+ {d:'6/24',w:2,t:92,s:0,r:0,a:53,p:2.9,sc:155,cr:8.7,ns:5.5,cn:13},
+ {d:'6/25',w:3,t:99,s:0,r:0,a:86,p:3.7,sc:162,cr:8.4,ns:5.5,cn:14},
+ {d:'6/26',w:4,t:103,s:0,r:1,a:108,p:3.8,sc:158,cr:24.8,ns:10.4,cn:39},
+ {d:'6/27',w:5,t:103,s:0,r:0,a:110,p:6,sc:0,cr:22.6,ns:11.9,cn:0},
+ {d:'6/28',w:6,t:95,s:1,r:0,a:47,p:1.4,sc:0,cr:22.7,ns:5.8,cn:0},
+ {d:'6/29',w:0,t:103,s:0,r:0,a:118,p:5.4,sc:153,cr:22.2,ns:12.4,cn:34},
+ {d:'6/30',w:1,t:103,s:0,r:0,a:121,p:6,sc:171,cr:22.7,ns:12.6,cn:39},
+ {d:'7/1',w:2,t:104,s:0,r:0,a:110,p:5.2,sc:156,cr:22.9,ns:12.4,cn:36},
+ {d:'7/2',w:3,t:99,s:1,r:0,a:74,p:2.7,sc:163,cr:22.5,ns:5.0,cn:37},
+ {d:'7/3',w:4,t:102,s:0,r:0,a:113,p:5.7,sc:168,cr:22.1,ns:12.2,cn:37},
+ {d:'7/4',w:5,t:98,s:0,r:0,a:97,p:4.8,sc:0,cr:12.3,ns:7.8,cn:0},
+ {d:'7/5',w:6,t:91,s:0,r:1,a:60,p:1.9,sc:0,cr:13.6,ns:5.4,cn:0}];
+// dominant condition (priority) for the calendar
+const CONDS={Storm:{c:"#4F46E5",lab:"Thunderstorm"},Heat:{c:"#EF4557",lab:"Extreme heat ≥100°F"},Ozone:{c:"#A855F7",lab:"Ozone AQI ≥101"},Pollen:{c:"#F59E0B",lab:"High pollen ≥4"},Rain:{c:"#3B82F6",lab:"Rain"},Clear:{c:"#DDE7EC",lab:"Clear / mild"}};
+function domCond(x){if(x.s)return"Storm";if(x.t>=100)return"Heat";if(x.a>=101)return"Ozone";if(x.p>=4)return"Pollen";if(x.r)return"Rain";return"Clear";}
+const clinicDays=ENV.filter(x=>x.sc>0);
+// --- condition impact bars (non-exclusive flags) ---
+(function(){
+ const flags=[
+  ["Clear / mild", x=>!x.s&&!x.r&&x.t<100&&x.a<101&&x.p<4],
+  ["Rain",         x=>x.r],
+  ["Thunderstorm", x=>x.s],
+  ["Extreme heat ≥100°F", x=>x.t>=100],
+  ["Ozone AQI ≥101 (USG+)", x=>x.a>=101],
+  ["High pollen ≥4", x=>x.p>=4],
+ ];
+ const mx=25;
+ const rowsH=flags.map(([lab,f])=>{
+  const set=clinicDays.filter(f); if(!set.length)return"";
+  const cr=+(set.reduce((a,b)=>a+b.cr,0)/set.length).toFixed(1);
+  const ns=+(set.reduce((a,b)=>a+b.ns,0)/set.length).toFixed(1);
+  const base=lab.startsWith("Clear");
+  return `<div style="margin-bottom:13px;">
+   <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="font-weight:${base?600:500};color:${base?'var(--label)':'var(--ink)'};">${lab} <small style="color:var(--label);font-weight:400;">n=${set.length}</small></span></div>
+   <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div style="flex:1;background:var(--soft);border-radius:6px;height:15px;overflow:hidden;"><div style="height:100%;width:${Math.min(100,cr/mx*100)}%;background:var(--red);border-radius:6px;opacity:${base?.45:1};"></div></div><span style="width:44px;text-align:right;font-family:'DM Mono';font-size:11.5px;">${cr}%</span></div>
+   <div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;background:var(--soft);border-radius:6px;height:15px;overflow:hidden;"><div style="height:100%;width:${Math.min(100,ns/mx*100)}%;background:var(--purple);border-radius:6px;opacity:${base?.45:1};"></div></div><span style="width:44px;text-align:right;font-family:'DM Mono';font-size:11.5px;">${ns}%</span></div>
+  </div>`;
+ }).join("");
+ el("envbars").innerHTML=rowsH;
+})();
+// --- stat trio ---
+(function(){
+ const clear=clinicDays.filter(x=>domCond(x)==="Clear");
+ const storm=clinicDays.filter(x=>x.s);
+ const clearCr=clear.reduce((a,b)=>a+b.cr,0)/clear.length;
+ const stormCr=storm.reduce((a,b)=>a+b.cr,0)/storm.length;
+ const totCn=clinicDays.reduce((a,b)=>a+b.cn,0);
+ const advCn=clinicDays.filter(x=>domCond(x)!=="Clear").reduce((a,b)=>a+b.cn,0);
+ const advShare=Math.round(100*advCn/totCn);
+ const hoz=clinicDays.filter(x=>x.a>=101), loz=clinicDays.filter(x=>x.a<101);
+ const hozNs=hoz.reduce((a,b)=>a+b.ns,0)/hoz.length, lozNs=loz.reduce((a,b)=>a+b.ns,0)/loz.length;
+ const nsLift=Math.round(100*(hozNs/lozNs-1));
+ el("envstats").innerHTML=[
+  `<div class="card"><div class="statlab">Cancellations on adverse days</div><div class="big">${advShare}%</div><div class="subt">of all cancellations fell on storm, heat, ozone or pollen days</div></div>`,
+  `<div class="card"><div class="statlab">Thunderstorm cancel rate</div><div class="big red">${stormCr.toFixed(0)}%</div><div class="subt">vs ${clearCr.toFixed(0)}% on clear days &#183; <span class="red" style="font-weight:600;">${(stormCr/clearCr).toFixed(1)}x</span></div></div>`,
+  `<div class="card"><div class="statlab">High-ozone no-show lift</div><div class="big" style="color:var(--purple);">+${nsLift}%</div><div class="subt">${hozNs.toFixed(1)}% vs ${lozNs.toFixed(1)}% no-show on cleaner-air days</div></div>`,
+ ].join("");
+})();
+// --- environmental risk calendar (6 weeks x 7) ---
+(function(){
+ const DOW=["M","T","W","T","F","S","S"];
+ // reindex week: Monday-first. ENV starts on a Monday (5/26).
+ let cells="";
+ ENV.forEach(x=>{
+  const cd=domCond(x), col=CONDS[cd].c, closed=x.sc===0;
+  const label=`${x.d} · ${CONDS[cd].lab}`;
+  const val=`${x.t}°F · AQI ${x.a} · pollen ${x.p}`;
+  const detail=closed?`closed`:`${x.cn} cancels · ${x.cr}% cancel · ${x.ns}% no-show`;
+  cells+=`<div class="ecell" style="background:${closed?'#F2F5F7':col};color:${cd==='Clear'||closed?'var(--muted)':'#fff'};opacity:${closed?.6:1};"
+    onmouseover="TIP(event,'${label} | ${val} | ${detail}','${closed?'Closed':x.cn}','')" onmousemove="MOVETIP(event)" onmouseout="HIDETIP()">
+    <span class="ed">${x.d}</span><span class="ec">${closed?'':x.cn}</span></div>`;
+ });
+ el("envcal").innerHTML=`<div class="ecalhead">${DOW.map(d=>`<span>${d}</span>`).join("")}</div><div class="ecalgrid">${cells}</div>`;
+ el("envcallegend").innerHTML=Object.keys(CONDS).map(k=>`<span style="display:flex;align-items:center;gap:5px;"><i style="width:11px;height:11px;border-radius:3px;background:${CONDS[k].c};display:inline-block;"></i>${CONDS[k].lab}</span>`).join("");
+})();
+
+// ---------- patient acquisition & CRM ----------
+const POCVAL=1040; // avg eventual collections per completed plan of care
+const FUN=[
+ {k:"Leads",v:312,c:"#3B82F6"},
+ {k:"Contacted",v:281,c:"#3B82F6"},
+ {k:"Eval booked",v:197,c:"#12B5C9"},
+ {k:"Arrived for eval",v:159,c:"#12B5C9"},
+ {k:"Active plan of care",v:142,c:"#10B981"},
+];
+const PH={calls:1240,answered:1041,missed:199,afterHours:96,recovered:63,speed:42};
+const SRC=[
+ {s:"Physician referral",leads:128,book:76,show:88,cancel:9,poc:71,cac:21,coll:1180,spend:1500},
+ {s:"Google Search",leads:74,book:64,show:79,cancel:14,poc:33,cac:146,coll:980,spend:4800},
+ {s:"Website / organic",leads:46,book:61,show:82,cancel:12,poc:21,cac:38,coll:1020,spend:900},
+ {s:"Meta / social",leads:41,book:55,show:68,cancel:21,poc:12,cac:210,coll:840,spend:2600},
+ {s:"Self / word of mouth",leads:23,book:70,show:85,cancel:10,poc:5,cac:0,coll:1100,spend:0},
+];
+// stat row
+(function(){
+ const tSpend=SRC.reduce((a,b)=>a+b.spend,0), tPoc=SRC.reduce((a,b)=>a+b.poc,0);
+ const tRev=SRC.reduce((a,b)=>a+b.poc*b.coll,0);
+ const paidRev=SRC.filter(s=>s.spend>0).reduce((a,b)=>a+b.poc*b.coll,0);
+ const roas=(paidRev/tSpend);
+ el("acqstats").innerHTML=[
+  ["Leads (June)","312",'<span class="trend up">&#8593; 8%</span>',"All sources, month to date"],
+  ["Lead to plan of care",(FUN[4].v/FUN[0].v*100).toFixed(1)+"%","",FUN[4].v+" new plans of care started"],
+  ["Blended CAC",money(tSpend/tPoc),"","Paid-channel CAC about $164"],
+  ["Return on marketing",roas.toFixed(1)+"x","","About "+money(paidRev)+" collections on "+money(tSpend)+" spend"],
+ ].map(t=>`<div class="card"><div class="statlab">${t[0]}${t[2]}</div><div class="big">${t[1]}</div><div class="subt">${t[3]}</div></div>`).join("");
+})();
+// funnel
+(function(){
+ const mx=FUN[0].v;
+ el("funnelConv").textContent=(FUN[4].v/FUN[0].v*100).toFixed(0)+"%";
+ const addPoc=Math.round(0.05*FUN[2].v*0.89);
+ el("funnel").innerHTML=FUN.map((f,i)=>{
+  const conv=i===0?100:(f.v/FUN[i-1].v*100), drop=i===0?0:FUN[i-1].v-f.v;
+  return `<div style="margin-bottom:12px;">
+   <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;"><span style="font-weight:500;">${f.k}</span><span style="font-family:'DM Mono';color:var(--muted);">${f.v}${i>0?` <span style="color:var(--label);font-size:11px;">${conv.toFixed(0)}%${drop?` &#183; -${drop}`:''}</span>`:''}</span></div>
+   <div style="background:var(--soft);border-radius:7px;height:22px;overflow:hidden;"><div style="height:100%;width:${f.v/mx*100}%;background:${f.c};border-radius:7px;"></div></div>
+  </div>`;
+ }).join("")+`<div class="legend" style="margin-top:10px;line-height:1.5;">Biggest leaks are contacted to eval booked and the eval show step. Lifting eval show by 5 points adds about ${addPoc} plans of care, roughly ${money(addPoc*POCVAL)} in eventual collections.</div>`;
+})();
+// phone
+(function(){
+ el("ansRate").textContent=(PH.answered/PH.calls*100).toFixed(0)+"%";
+ const unrec=PH.missed-PH.recovered;
+ const lostEvals=Math.round(unrec*0.25*0.81), leak=lostEvals*POCVAL;
+ el("phone").innerHTML=`
+  <div style="display:flex;gap:9px;margin-bottom:14px;">
+   ${[["Calls",PH.calls],["Answered",PH.answered],["Missed",PH.missed],["After hrs",PH.afterHours]].map(x=>`<div style="flex:1;background:var(--soft);border-radius:11px;padding:11px 10px;"><div style="font-family:'DM Mono';font-weight:600;font-size:18px;">${x[1]}</div><div style="font-size:10px;color:var(--label);text-transform:uppercase;letter-spacing:.4px;margin-top:3px;">${x[0]}</div></div>`).join("")}
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;"><span style="width:128px;color:var(--muted);">Answer rate</span><div style="flex:1;background:var(--soft);border-radius:6px;height:14px;overflow:hidden;"><div style="height:100%;width:${PH.answered/PH.calls*100}%;background:var(--green);"></div></div><span style="font-family:'DM Mono';width:42px;text-align:right;">${(PH.answered/PH.calls*100).toFixed(0)}%</span></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:12px;"><span style="width:128px;color:var(--muted);">Missed recovered</span><div style="flex:1;background:var(--soft);border-radius:6px;height:14px;overflow:hidden;"><div style="height:100%;width:${PH.recovered/PH.missed*100}%;background:var(--amber);"></div></div><span style="font-family:'DM Mono';width:42px;text-align:right;">${(PH.recovered/PH.missed*100).toFixed(0)}%</span></div>
+  <div style="margin-top:14px;background:var(--redBg);border-radius:11px;padding:12px 14px;">
+   <div style="font-size:12.5px;font-weight:700;color:#CE3346;">About ${money(leak)} per month at risk</div>
+   <div style="font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5;">${unrec} unrecovered missed calls, an estimated ${lostEvals} lost evaluations at this practice's book and show rates. Average speed to answer ${PH.speed}s. A missed-call text-back rule closes most of this.</div>
+  </div>`;
+})();
+// source quality table
+(function(){
+ let h=`<thead><tr><th class="l">Lead source</th><th>Leads</th><th>Book %</th><th>Show %</th><th>Cancel %</th><th class="cmp">Active POC</th><th>CAC</th><th>Coll / patient</th></tr></thead><tbody>`;
+ SRC.forEach(s=>{h+=`<tr><td class="l">${s.s}</td><td>${s.leads}</td><td>${s.book}%</td><td class="${s.show>=80?'grn':(s.show<72?'red':'')}">${s.show}%</td><td class="${s.cancel>=18?'red':'grn'}">${s.cancel}%</td><td class="cmp">${s.poc}</td><td class="${s.cac>=180?'red':''}">${money(s.cac)}</td><td>${money(s.coll)}</td></tr>`;});
+ const tl=SRC.reduce((a,b)=>a+b.leads,0), tp=SRC.reduce((a,b)=>a+b.poc,0);
+ const wShow=Math.round(SRC.reduce((a,b)=>a+b.show*b.poc,0)/tp), wCanc=Math.round(SRC.reduce((a,b)=>a+b.cancel*b.poc,0)/tp);
+ const tSpend=SRC.reduce((a,b)=>a+b.spend,0), wColl=Math.round(SRC.reduce((a,b)=>a+b.coll*b.poc,0)/tp);
+ h+=`<tr class="totrow"><td class="l">Total / blended</td><td>${tl}</td><td>67%</td><td>${wShow}%</td><td>${wCanc}%</td><td>${tp}</td><td>${money(Math.round(tSpend/tp))}</td><td>${money(wColl)}</td></tr></tbody>`;
+ el("srctable").innerHTML=h;
+})();
+// marketing ROI by channel
+(function(){
+ const rows=SRC.filter(s=>s.spend>0).map(r=>({c:r.s,spend:r.spend,rev:r.poc*r.coll,roas:(r.poc*r.coll)/r.spend})).sort((a,b)=>b.roas-a.roas);
+ const mx=Math.max(...rows.map(r=>r.roas));
+ const meta=rows.find(r=>r.c.indexOf('Meta')>=0);
+ el("roi").innerHTML=rows.map(r=>`<div class="barrow" style="align-items:center;"><div class="nm" style="line-height:1.25;">${r.c}<small style="display:block;color:var(--label);font-weight:400;font-size:10px;">${money(r.spend)} in &#183; ${money(r.rev)} out</small></div><div class="track"><div class="fill" style="width:${r.roas/mx*100}%;background:${r.roas>=10?'#10B981':(r.roas<5?'#EF4557':'#F59E0B')}"></div></div><div class="nv">${r.roas.toFixed(1)}x</div></div>`).join("")+`<div class="legend" style="margin-top:6px;line-height:1.5;">Meta returns ${meta.roas.toFixed(1)}x at the highest CAC and worst show rate. The efficient dollars are the referral liaison and web.</div>`;
+})();
+// website + closed-loop outreach
+(function(){
+ const web=[["Sessions","3,410"],["Click to call","214"],["Form fills","88"],["Booking widget","3.1%"]];
+ el("weboutreach").innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+   ${web.map(w=>`<div style="background:var(--soft);border-radius:11px;padding:11px 13px;"><div style="font-family:'DM Mono';font-weight:600;font-size:18px;">${w[1]}</div><div style="font-size:10px;color:var(--label);text-transform:uppercase;letter-spacing:.4px;margin-top:2px;">${w[0]}</div></div>`).join("")}
+  </div>
+  <div style="background:#EFF5FF;border-radius:11px;padding:13px 15px;">
+   <div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--blue);margin-bottom:6px;">Closed-loop outreach</div>
+   <div style="font-size:12.5px;color:var(--ink);line-height:1.55;">On forecast storm, extreme-heat, ozone and pollen days, <b>214</b> at-risk patients were auto-texted a reminder or telehealth option. <b>62</b> rebooked or moved to telehealth instead of cancelling, about <b>${money(6400)}</b> in visits protected. This is the environmental predictor above wired into the CRM.</div>
+  </div>`;
+})();
+
+// ---------- AI insights ----------
+const obs=[
+ ["crit","&#9888;","Webster's low utilization is mostly a coverage gap, not weak demand","Webster ran at 90.7% coverage with 4 uncovered clinician-days this month and no PRN backfill, roughly 28 lost visits and about $2,900. Its low visits per day partly reflect missing staff, not missing patients. Backfill before cutting hours."],
+ ["warn","&#8599;","Ozone and pollen days lift no-shows about 89%, a respiratory signal","No-shows run 11.6% on high-ozone days versus 6.2% on cleaner-air days, and 10.8% on high-pollen days. These patients are too symptomatic to travel, and they do not call ahead the way weather cancellers do. This is airway, not access."],
+ ["","&#8599;","Thunderstorms and heat drive cancellations 2.9x clear days","79% of cancellations this cycle fell on storm, heat, ozone or pollen days. Storm days cancel at 24.6% versus 8.5% on clear days. This is an older population that will not drive in heavy rain, and it is predictable a day ahead."],
+ ["","&#8599;","Sugar Land referrals are down 5.3% year over year while the group grows","Sugar Land is at 233 referrals YTD versus 246 last year, the only declining site while Katy, Bellaire and Webster post double-digit gains. Investigate referrer attrition before it reaches the schedule."],
+ ["warn","&#8599;","Meta spend buys the worst patients, and the phones are leaking","Meta costs $210 per patient at a 68% show rate and 21% cancellation, versus physician referral at $21 and an 88% show rate. Separately, 136 unrecovered missed calls put roughly $29,000 a month at risk. The cheapest growth is fixing the phones and the referral pipeline, not more paid social."],
+];
+el("obs").innerHTML=obs.map(o=>`<div class="obs ${o[0]}"><div class="ic">${o[1]}</div><div><h4>${o[2]}</h4><p>${o[3]}</p></div></div>`).join("");
+const acts=[
+ ["hi","HIGH IMPACT","Stand up a weather and air-quality early-warning list","Auto-flag patients scheduled into a forecast storm, extreme-heat, high-ozone or high-pollen day and text them the afternoon before with a telehealth or reschedule option. At a 2.9x storm-day cancel rate, converting even a third of adverse-day cancellations protects roughly 20 to 25 visits per bad-weather day."],
+ ["q","QUICK WIN","Backfill Webster and protect the Bellaire PTA","Fix Webster's coverage gap with PRN before treating its low utilization as soft demand, and redistribute treatment load off the over-utilized Bellaire PTA at 17.2 visits per day. Both are staffing moves, not marketing. Re-measure in three weeks."],
+ ["r","REVENUE","Re-engage Sugar Land referrers and track collections per visit","Sugar Land referrals are the only declining line year over year. Prioritize referrer outreach there, and watch collections per completed visit by site monthly to catch reimbursement drift the quarterly view hid."],
+];
+el("acts").innerHTML=acts.map((a,i)=>`<div class="act"><div class="num">${i+1}</div><div><h4>${a[2]}</h4><p>${a[3]}</p><span class="tag ${a[0]}">${a[1]}</span></div></div>`).join("");
+
+
+// ---------- sticky pillar nav active state ----------
+(function(){
+ const links={};document.querySelectorAll(".pnav a").forEach(a=>links[a.getAttribute("href").slice(1)]=a);
+ const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){Object.values(links).forEach(l=>l.classList.remove("active"));(links[e.target.id]||{}).classList&&links[e.target.id].classList.add("active");}});},{rootMargin:"-46% 0px -50% 0px"});
+ ["p-scorecard","p-operations","p-growth"].forEach(id=>{const n=document.getElementById(id);if(n)ob.observe(n);});
+})();
+</script></body></html>
